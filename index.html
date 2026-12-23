@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Christmas &amp; New Year Message Board</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,500&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    color-scheme: dark;
+    --text:#F7F1E3; --text-dim:rgba(247,241,227,.72);
+    --gold:#E8B64C; --red:#E2585B; --panel:rgba(8,22,17,.5); --panel-border:rgba(255,255,255,.1);
+    --field:rgba(255,255,255,.07);
+    box-sizing:border-box;
+    padding-top:env(safe-area-inset-top,0px);
+    padding-bottom:env(safe-area-inset-bottom,0px);
+  }
+  html{ scroll-padding-top:env(safe-area-inset-top,0px); }
+  *{ box-sizing:border-box; }
+  body{
+    margin:0; min-height:100vh; min-height:100dvh; color:var(--text);
+    font-family:'Work Sans', ui-sans-serif, system-ui, sans-serif;
+    overflow-x:hidden; position:relative;
+    background-color:#0B2A20;
+    transition: background-color 3s ease;
+  }
+  .stage{
+    position:relative; min-height:100vh; min-height:100dvh;
+    display:flex; align-items:flex-start; justify-content:center;
+    padding:2.5rem 1.1rem; overflow-x:hidden; overflow-y:auto;
+  }
+  .card{
+    position:relative; z-index:2; max-width:28rem; width:100%;
+    background:var(--panel); border:1px solid var(--panel-border);
+    backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px);
+    border-radius:1.4rem; padding:2.1rem 1.5rem 1.8rem; text-align:center;
+  }
+  .sub{ font-size:.92rem; color:var(--text-dim); margin:0 0 1.3rem; }
+  .banner{ font-size:.82rem; background:rgba(232,182,76,.14); border:1px solid rgba(232,182,76,.35); color:var(--gold); border-radius:.6rem; padding:.6rem .8rem; margin:0 0 1.1rem; display:none; }
+  .tabs{ display:flex; gap:.5rem; justify-content:center; margin:0 0 1.4rem; }
+  .tab{
+    font-family:'Work Sans', sans-serif; font-weight:600; font-size:.88rem;
+    background:transparent; color:var(--text-dim); border:1px solid var(--panel-border);
+    border-radius:999px; padding:.5rem 1.1rem; cursor:pointer; transition:all .2s ease;
+  }
+  .tab[aria-selected="true"]{ background:var(--red); color:#FFF8F2; border-color:transparent; }
+  .tab:focus-visible{ outline:2px solid var(--gold); outline-offset:2px; }
+  h1{
+    font-family:'Fraunces', Georgia, serif; font-weight:600;
+    font-size:clamp(1.6rem, 6vw, 2.1rem); line-height:1.08; margin:0 0 1rem;
+  }
+  .countdown{ display:flex; gap:.8rem; justify-content:center; margin:0 0 1.6rem; flex-wrap:wrap; }
+  .unit .n{ font-family:'Fraunces', Georgia, serif; font-weight:600; font-size:1.6rem; display:block; }
+  .unit .l{ font-size:.66rem; color:var(--text-dim); }
+  .section{ text-align:left; margin-top:1.6rem; padding-top:1.4rem; border-top:1px solid var(--panel-border); }
+  .section h2{ font-family:'Fraunces', Georgia, serif; font-weight:500; font-style:italic; font-size:1.05rem; margin:0 0 .7rem; text-align:center; }
+  .row{ display:flex; gap:.5rem; margin-bottom:.5rem; flex-wrap:wrap; }
+  input, textarea{
+    flex:1; min-width:8rem; font-family:'Work Sans', sans-serif; font-size:.92rem; color:var(--text);
+    background:var(--field); border:1px solid var(--panel-border); border-radius:.6rem;
+    padding:.6rem .7rem; resize:vertical;
+  }
+  input::placeholder, textarea::placeholder{ color:var(--text-dim); }
+  input:focus-visible, textarea:focus-visible, button:focus-visible{ outline:2px solid var(--gold); outline-offset:2px; }
+  textarea{ width:100%; min-height:4.5rem; }
+  .btn{
+    font-family:'Work Sans', sans-serif; font-weight:600; font-size:.92rem;
+    background:var(--red); color:#FFF8F2; border:none; border-radius:.6rem;
+    padding:.6rem 1.1rem; cursor:pointer; width:100%; margin-top:.3rem;
+  }
+  .status, .muted{ font-size:.85rem; color:var(--text-dim); margin:.6rem 0 0; min-height:1.1rem; }
+  .lockbox{ display:flex; gap:.6rem; align-items:center; border:1px dashed var(--panel-border); border-radius:.8rem; padding:.9rem 1rem; margin-top:.6rem; }
+  .lockbox .icon{ font-size:1.3rem; }
+  .lockbox p{ margin:0; color:var(--text-dim); font-size:.88rem; }
+  .msgcard{ border-top:1px solid var(--panel-border); padding:.7rem 0; }
+  .msgcard .from{ font-size:.8rem; color:var(--gold); margin:0 0 .25rem; }
+  .msgcard .msgtext{ font-family:'Fraunces', Georgia, serif; font-style:italic; font-size:1.02rem; margin:0; line-height:1.4; }
+  .flake{
+    position:absolute; top:-5%; color:#fff; opacity:.8; pointer-events:none; z-index:1;
+    will-change:transform; animation-name:fall; animation-timing-function:linear; animation-iteration-count:infinite;
+  }
+  @keyframes fall{ to{ transform:translate(var(--drift,0), 115vh); } }
+  @media (prefers-reduced-motion: reduce){
+    .flake{ display:none; }
+    body{ transition:none; }
+  }
+</style>
+</head>
+<body>
+  <div class="stage" id="stage">
+    <div class="card">
+      <p class="sub">Leave someone a message, or check whether one's waiting for you.</p>
+      <p class="banner" id="configBanner">⚠️ Message board not connected yet — add your Firebase config in the HTML file (see the comment near the bottom).</p>
+
+      <div class="tabs" role="tablist" aria-label="Choose occasion">
+        <button class="tab" id="tabXmas" role="tab" aria-selected="true" type="button">Christmas</button>
+        <button class="tab" id="tabNYE" role="tab" aria-selected="false" type="button">New Year</button>
+      </div>
+
+      <h1 id="occHeading">Until Christmas Day</h1>
+      <div class="countdown" aria-live="off">
+        <div class="unit"><span class="n" id="d">–</span><span class="l">days</span></div>
+        <div class="unit"><span class="n" id="h">–</span><span class="l">hrs</span></div>
+        <div class="unit"><span class="n" id="m">–</span><span class="l">min</span></div>
+        <div class="unit"><span class="n" id="s">–</span><span class="l">sec</span></div>
+      </div>
+
+      <section class="section">
+        <h2 id="inboxHeading">Check your messages</h2>
+        <div class="row">
+          <input type="text" id="inboxName" placeholder="Your name" maxlength="60">
+          <button class="btn" id="inboxBtn" type="button" style="width:auto;">Show</button>
+        </div>
+        <div id="inboxResults"></div>
+      </section>
+
+      <section class="section">
+        <h2 id="composeHeading">Leave a Christmas message</h2>
+        <div class="row">
+          <input type="text" id="senderName" placeholder="Your name" maxlength="60">
+          <input type="text" id="recipientName" placeholder="Their name" maxlength="60">
+        </div>
+        <textarea id="messageText" placeholder="Your message..." maxlength="600"></textarea>
+        <button class="btn" id="sendBtn" type="button">Send</button>
+        <p class="status" id="sendStatus"></p>
+      </section>
+    </div>
+  </div>
+
+
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+
+<script>
+(function(){
+  
+  const firebaseConfig = {
+  apiKey: "AIzaSyCHfbbMEM8qXOKeNwu31Nic8NLiQeJ7U_A",
+  authDomain: "xmas-ting.firebaseapp.com",
+  projectId: "xmas-ting",
+  storageBucket: "xmas-ting.firebasestorage.app",
+  messagingSenderId: "445391193068",
+  appId: "1:445391193068:web:f40077a6da6a90651f76c9",
+  measurementId: "G-83PFT4ETK5"
+};
+  
+  var db = null;
+  try{
+    if(firebaseConfig.apiKey && firebaseConfig.apiKey.indexOf('YOUR_') !== 0){
+      firebase.initializeApp(firebaseConfig);
+      db = firebase.firestore();
+    }
+  }catch(e){ db = null; }
+  if(!db){ document.getElementById('configBanner').style.display = 'block'; }
+
+  // Fixed for this season
+  var XMAS_TARGET = new Date(2026, 11, 25, 0, 0, 0).getTime();
+  var NYE_TARGET  = new Date(2027, 0, 1, 0, 0, 0).getTime();
+  var activeOccasion = 'xmas';
+
+  function pad(n){ return String(n).padStart(2,'0'); }
+  function isUnlocked(occasion){
+    var now = Date.now();
+    return occasion === 'xmas' ? now >= XMAS_TARGET : now >= NYE_TARGET;
+  }
+  function target(occasion){ return occasion === 'xmas' ? XMAS_TARGET : NYE_TARGET; }
+
+  function tick(){
+    var now = Date.now();
+    var diff = Math.max(0, target(activeOccasion) - now);
+    document.getElementById('d').textContent = Math.floor(diff/86400000);
+    document.getElementById('h').textContent = pad(Math.floor(diff%86400000/3600000));
+    document.getElementById('m').textContent = pad(Math.floor(diff%3600000/60000));
+    document.getElementById('s').textContent = pad(Math.floor(diff%60000/1000));
+
+    var h = new Date().getHours();
+    var colors = ['#0B2A20','#5C1A22','#6B4A14','#163145','#3A1836','#124A33','#6E1F27','#4A3518'];
+    document.body.style.backgroundColor = colors[Math.floor(h/3) % colors.length];
+  }
+  setInterval(tick, 1000); tick();
+
+  // Tabs
+  var tabXmas = document.getElementById('tabXmas');
+  var tabNYE = document.getElementById('tabNYE');
+  var occHeading = document.getElementById('occHeading');
+  var inboxHeading = document.getElementById('inboxHeading');
+  var composeHeading = document.getElementById('composeHeading');
+  var inboxResults = document.getElementById('inboxResults');
+  function show(which){
+    activeOccasion = which;
+    var xmas = which === 'xmas';
+    tabXmas.setAttribute('aria-selected', xmas);
+    tabNYE.setAttribute('aria-selected', !xmas);
+    occHeading.textContent = xmas ? 'Until Christmas Day' : 'Until New Year';
+    inboxHeading.textContent = 'Check your messages';
+    composeHeading.textContent = xmas ? 'Leave a Christmas message' : 'Leave a New Year message';
+    inboxResults.textContent = '';
+    tick();
+  }
+  tabXmas.addEventListener('click', function(){ show('xmas'); });
+  tabNYE.addEventListener('click', function(){ show('nye'); });
+
+  // Snow
+  var stage = document.getElementById('stage');
+  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(!reduceMotion){
+    var count = window.innerWidth < 640 ? 14 : 22;
+    for(var k=0;k<count;k++){
+      var f = document.createElement('div');
+      f.className='flake';
+      f.textContent = Math.random() < .5 ? '❄' : '·';
+      f.style.left = (Math.random()*100)+'vw';
+      f.style.fontSize = (0.6+Math.random()*1.2)+'rem';
+      f.style.setProperty('--drift', (Math.random()*10-5).toFixed(1)+'vw');
+      f.style.animationDuration = (9+Math.random()*10)+'s';
+      f.style.animationDelay = (Math.random()*-18)+'s';
+      stage.appendChild(f);
+    }
+  }
+
+  // ---- Messaging (Firebase Firestore) ----
+  var inboxNameInput = document.getElementById('inboxName');
+  var inboxBtn = document.getElementById('inboxBtn');
+  var senderInput = document.getElementById('senderName');
+  var recipientInput = document.getElementById('recipientName');
+  var textInput = document.getElementById('messageText');
+  var sendBtn = document.getElementById('sendBtn');
+  var sendStatus = document.getElementById('sendStatus');
+
+  function clearChildren(el){ while(el.firstChild) el.removeChild(el.firstChild); }
+
+  function renderInbox(items){
+    clearChildren(inboxResults);
+    if(items.length === 0){
+      var p = document.createElement('p'); p.className = 'muted';
+      p.textContent = 'No messages yet for that name.';
+      inboxResults.appendChild(p);
+      return;
+    }
+    if(!isUnlocked(activeOccasion)){
+      var box = document.createElement('div'); box.className = 'lockbox';
+      var icon = document.createElement('span'); icon.className = 'icon'; icon.textContent = '🔒';
+      var p2 = document.createElement('p');
+      p2.textContent = items.length + (items.length > 1 ? ' messages' : ' message') + ' waiting — opens on ' +
+        (activeOccasion === 'xmas' ? 'Christmas Day.' : 'New Year\u2019s Day.');
+      box.appendChild(icon); box.appendChild(p2);
+      inboxResults.appendChild(box);
+      return;
+    }
+    items.forEach(function(m){
+      var card = document.createElement('div'); card.className = 'msgcard';
+      var from = document.createElement('p'); from.className = 'from';
+      from.textContent = 'From ' + (typeof m.sender === 'string' && m.sender ? m.sender : 'someone');
+      var txt = document.createElement('p'); txt.className = 'msgtext';
+      txt.textContent = typeof m.text === 'string' ? m.text : '';
+      card.appendChild(from); card.appendChild(txt);
+      inboxResults.appendChild(card);
+    });
+  }
+
+  function checkInbox(){
+    var name = inboxNameInput.value.trim();
+    if(!name){ return; }
+    if(!db){
+      clearChildren(inboxResults);
+      var p = document.createElement('p'); p.className = 'muted';
+      p.textContent = 'The message board isn\u2019t connected yet (see the banner above).';
+      inboxResults.appendChild(p);
+      return;
+    }
+    clearChildren(inboxResults);
+    var loading = document.createElement('p'); loading.className = 'muted'; loading.textContent = 'Looking…';
+    inboxResults.appendChild(loading);
+    db.collection('messages')
+      .where('recipientKey', '==', name.toLowerCase())
+      .limit(100)
+      .get()
+      .then(function(snap){
+        var items = [];
+        snap.forEach(function(d){
+          var m = d.data() || {};
+          if(m.occasion === activeOccasion) items.push(m);
+        });
+        items.sort(function(a,b){ return (b.createdAt||0) - (a.createdAt||0); });
+        renderInbox(items.slice(0,50));
+      })
+      .catch(function(){
+        clearChildren(inboxResults);
+        var perr = document.createElement('p'); perr.className = 'muted';
+        perr.textContent = 'Could not check right now — try again in a moment.';
+        inboxResults.appendChild(perr);
+      });
+  }
+  inboxBtn.addEventListener('click', checkInbox);
+
+  function sendMessage(){
+    var sender = senderInput.value.trim();
+    var recipient = recipientInput.value.trim();
+    var text = textInput.value.trim();
+    if(!db){ sendStatus.textContent = 'The message board isn\u2019t connected yet (see the banner above).'; return; }
+    if(!sender || !recipient || !text){ sendStatus.textContent = 'Fill in your name, their name, and a message.'; return; }
+    sendStatus.textContent = 'Sending…';
+    db.collection('messages').add({
+      sender: sender,
+      recipient: recipient,
+      recipientKey: recipient.toLowerCase(),
+      occasion: activeOccasion,
+      text: text,
+      createdAt: Date.now()
+    }).then(function(){
+      sendStatus.textContent = 'Sent! It unlocks for them on ' + (activeOccasion === 'xmas' ? 'Christmas Day.' : 'New Year\u2019s Day.');
+      senderInput.value = ''; recipientInput.value = ''; textInput.value = '';
+    }).catch(function(){
+      sendStatus.textContent = 'Could not send right now — try again in a moment.';
+    });
+  }
+  sendBtn.addEventListener('click', sendMessage);
+})();
+</script>
+</body>
+</html>
